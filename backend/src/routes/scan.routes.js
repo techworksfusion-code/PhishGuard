@@ -93,7 +93,7 @@ router.post('/', optionalAuth, asyncHandler(async (req, res) => {
     aiStatus: aiResult.status === 'ok' ? 'ok' : 'unavailable',
   });
 
-  let dynamicAnalysis = { status: 'not_triggered', reason: 'rule_score_below_threshold' };
+  let dynamicAnalysis = { status: 'not_triggered', reason: 'score_below_threshold' };
   const highestRiskLink = ruleResult.links
     .map((link) => ({ link, result: analyze(link) }))
     .sort((left, right) => right.result.score - left.result.score)[0];
@@ -116,6 +116,7 @@ router.post('/', optionalAuth, asyncHandler(async (req, res) => {
       userId: req.user ? req.user.id : null,
       checkId,
       ruleScore: highestRiskLink.result.score,
+      score: highestRiskLink.result.score,
     });
   }
 

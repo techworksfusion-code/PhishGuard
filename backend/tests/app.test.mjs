@@ -164,7 +164,7 @@ test('POST /api/check-link returns the documented contract', async () => {
   assert.ok(['Low risk', 'Suspicious', 'Dangerous'].includes(body.verdict));
   assert.ok(Array.isArray(body.signals));
   assert.equal(body.ai, 'unavailable');
-  assert.deepEqual(body.dynamicAnalysis, { status: 'not_triggered', reason: 'rule_score_below_threshold' });
+  assert.deepEqual(body.dynamicAnalysis, { status: 'not_triggered', reason: 'score_below_threshold' });
   assert.deepEqual(body.votes, { dangerous: 0, safe: 0, my: null });
   assert.equal(typeof body.checkId, 'number');
 });

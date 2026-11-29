@@ -83,8 +83,9 @@ async function submitJob(id) {
   ).run(payload.job_id, payload.status === 'running' ? 'running' : 'queued', id);
 }
 
-function queueAnalysis({ userId, checkId, ruleScore }) {
-  if (ruleScore <= 60) return { status: 'not_triggered', reason: 'rule_score_below_threshold' };
+function queueAnalysis({ userId, checkId, ruleScore, score }) {
+  const triggerScore = Number.isFinite(score) ? score : ruleScore;
+  if (!(triggerScore > 60)) return { status: 'not_triggered', reason: 'score_below_threshold' };
   if (!userId) return { status: 'sign_in_required', reason: 'dynamic_analysis_requires_account' };
   if (!isConfigured()) return { status: 'unavailable', reason: 'sandbox_not_configured' };
 

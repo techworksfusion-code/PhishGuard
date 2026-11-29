@@ -75,6 +75,7 @@ router.post('/', optionalAuth, asyncHandler(async (req, res) => {
     userId: req.user ? req.user.id : null,
     checkId,
     ruleScore,
+    score: finalScore,
   });
 
   const votes = getVoteStats(urlId, { userId: req.user ? req.user.id : null });

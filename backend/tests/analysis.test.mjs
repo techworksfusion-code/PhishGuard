@@ -64,10 +64,10 @@ test('sandbox callbacks require a matching HMAC-SHA256 signature', () => {
   assert.equal(verifySignature(body, digest), false);
 });
 
-test('dynamic analysis uses a strict rule-score threshold and requires an account', () => {
-  assert.deepEqual(queueAnalysis({ userId: 1, checkId: 1, ruleScore: 60 }), {
+test('dynamic analysis uses a strict score threshold and requires an account', () => {
+  assert.deepEqual(queueAnalysis({ userId: 1, checkId: 1, ruleScore: 60, score: 60 }), {
     status: 'not_triggered',
-    reason: 'rule_score_below_threshold',
+    reason: 'score_below_threshold',
   });
   assert.deepEqual(queueAnalysis({ userId: null, checkId: 1, ruleScore: 61 }), {
     status: 'sign_in_required',
