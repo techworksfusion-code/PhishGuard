@@ -186,6 +186,7 @@ async function runScan(job) {
     browser = await puppeteer.launch({
       executablePath: config.chromiumPath,
       headless: true,
+      acceptInsecureCerts: true,
       args: [
         ...config.chromiumArgs,
         '--disable-background-networking',
@@ -197,6 +198,7 @@ async function runScan(job) {
         '--mute-audio',
         '--no-first-run',
         '--safebrowsing-disable-auto-update',
+        '--ignore-certificate-errors',
       ],
     });
 
