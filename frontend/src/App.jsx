@@ -1009,80 +1009,50 @@ export default function App() {
   function renderSandbox() {
     const activeJobs = analysisJobs.filter((job) => ['queued', 'running'].includes(job.status)).length;
     const deliveredJobs = analysisJobs.filter((job) => Object.values(job.deliveries || {}).includes('sent')).length;
-    const workflow = [
-      { icon: 'scan', title: 'Eligibility check', detail: 'Rule score must be over 60; a signed-in account and configured sandbox are required.' },
-      { icon: 'globe', title: 'Real-time sandbox run', detail: 'Follow queued, running and completed status as an eligible URL is inspected passively on Linux.' },
-      { icon: 'activity', title: 'Evidence capture', detail: 'Collect redirects, contacted hosts, request types, a short timeline and up to four screenshots.' },
-      { icon: 'shield', title: 'Private PDF delivery', detail: 'Completed evidence reports are sent privately to linked Telegram or WhatsApp accounts.' },
-    ];
-    return <div className="page-content library-page">
-      <SectionTitle eyebrow="LINK INVESTIGATION" title="Sandbox" />
-      <p className="library-intro">Compare Linux sandbox analysis tiers, then follow real-time dynamic URL inspections. Completed reports are delivered privately through your linked Telegram or WhatsApp account.</p>
-      <section className="sandbox-service-panel" aria-labelledby="sandbox-service-title">
-        <div className="sandbox-service-heading">
-          <span className="sandbox-service-mark"><Icon name="globe" size={20} /></span>
-          <div><p className="eyebrow">REAL-TIME DYNAMIC ANALYSIS</p><h3 id="sandbox-service-title">Linux sandbox plans &amp; pricing</h3></div>
-          <span className="sandbox-service-state"><i /> Example plans</span>
+    const statusLabel = (status) => status === 'queued' ? 'Queued' : status === 'running' ? 'Running' : status === 'done' ? 'Completed' : status === 'error' ? 'Failed' : status;
+    return <div className="page-content sandbox-page">
+      <SectionTitle eyebrow="DYNAMIC ANALYSIS" title="Sandbox" />
+      <p className="sandbox-lead">Suspicious links are inspected in an isolated headless browser. You get passive evidence, screenshots, and a private PDF report.</p>
+
+      <div className="sandbox-overview">
+        <div className="sandbox-stat"><span className="sandbox-stat-label">Total runs</span><strong>{analysisJobs.length}</strong></div>
+        <div className="sandbox-stat"><span className="sandbox-stat-label">In progress</span><strong>{activeJobs}</strong></div>
+        <div className="sandbox-stat"><span className="sandbox-stat-label">Reports sent</span><strong>{deliveredJobs}</strong></div>
+      </div>
+
+      <div className="sandbox-runs-head">
+        <div>
+          <p className="eyebrow">RECENT ACTIVITY</p>
+          <h3>Sandbox runs</h3>
         </div>
-        <div className="sandbox-table-wrap" role="region" aria-label="Linux sandbox plans and example price per analysis" tabIndex="0">
-          <table className="sandbox-provider-table">
-            <thead><tr><th scope="col">Provider</th><th scope="col">Analysis profile</th><th scope="col">Sandbox OS</th><th scope="col">Analysis includes</th><th scope="col">Price / analysis</th></tr></thead>
-            <tbody>
-              <tr>
-                <th scope="row"><strong>Sandbox 1</strong><small>Standard tier</small></th>
-                <td><strong>Real-time dynamic analysis</strong><small>Passive URL inspection</small></td>
-                <td><strong>Linux</strong><small>Isolated browser session</small></td>
-                <td><strong>Core evidence</strong><small>Redirects, page behavior and network activity</small></td>
-                <td className="sandbox-price"><strong>₹120</strong><small>per analysis</small></td>
-              </tr>
-              <tr>
-                <th scope="row"><strong>Sandbox 2</strong><small>Advanced tier</small></th>
-                <td><strong>Advanced dynamic analysis</strong><small>Expanded passive inspection</small></td>
-                <td><strong>Linux</strong><small>Isolated browser session</small></td>
-                <td><strong>Extended evidence</strong><small>Detailed redirects, network activity and screenshots</small></td>
-                <td className="sandbox-price"><strong>₹250</strong><small>per analysis</small></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div className="sandbox-service-footer">
-          <span><Icon name="shield" size={15} /> Example plans and prices only—not live provider offers. Provider selection and billing are not enabled; eligible scans use the operator-configured connector. Completed reports are sent privately to linked Telegram or WhatsApp accounts.</span>
-          <button className="sandbox-service-link" onClick={() => setPage('integrations')}>Manage connected services <Icon name="arrow" size={15} /></button>
-        </div>
-      </section>
-      <section className="sandbox-guide" aria-labelledby="sandbox-process-title">
-        <div className="sandbox-guide-heading">
-          <div><p className="eyebrow">HOW DYNAMIC ANALYSIS WORKS</p><h3 id="sandbox-process-title">A link inspection, step by step</h3></div>
-          <span className="sandbox-process-tag"><i /> Passive only</span>
-        </div>
-        <ol className="sandbox-flow">
-          {workflow.map((step, index) => <li className="sandbox-flow-step" key={step.title}>
-            <span className="sandbox-flow-icon"><Icon name={step.icon} size={19} /></span>
-            <span className="sandbox-flow-number">0{index + 1}</span>
-            <strong>{step.title}</strong>
-            <small>{step.detail}</small>
-          </li>)}
-        </ol>
-        <div className="sandbox-guardrail">
-          <span className="sandbox-guardrail-icon"><Icon name="lock" size={19} /></span>
-          <div><strong>Isolated Linux worker · required deployment control</strong><p>PhishGuard sends scans to the configured external sandbox. Disposable Linux isolation and public-web-only egress must be enforced by that deployment; this app does not receive per-run worker attestation.</p></div>
-          <span className="sandbox-environment-badge">Deployment requirement</span>
-        </div>
-        <div className="sandbox-network-spec">
-          <div><span className="sandbox-network-dot allow" /><span><strong>Observe</strong><small>Redirect chain, contacted hostnames, request-type totals, timing and screenshots.</small></span></div>
-          <div><span className="sandbox-network-dot block" /><span><strong>Constrain</strong><small>Worker policy must deny loopback, private, link-local and cloud metadata destinations.</small></span></div>
-        </div>
-        <p className="sandbox-documentation">Network restrictions are deployment controls, not guaranteed by this UI. See the <a href="https://github.com/techworksfusion-code/PhishGuard/blob/main/DYNAMIC_SANDBOX.md" target="_blank" rel="noreferrer">dynamic sandbox specification</a>.</p>
-      </section>
-      <div className="library-metrics"><span><strong>{analysisJobs.length}</strong><small>Analyses</small></span><span><strong>{activeJobs}</strong><small>In progress</small></span><span><strong>{deliveredJobs}</strong><small>PDF sent</small></span></div>
-      <div className="library-heading"><div><p className="eyebrow">YOUR ANALYSES</p><h3>Recent sandbox runs</h3></div><button className="library-refresh" onClick={() => setAnalysisJobsRefresh((value) => value + 1)} disabled={analysisJobsLoading}><Icon name="clock" size={15} /> Refresh</button></div>
+        <button className="sandbox-refresh" onClick={() => setAnalysisJobsRefresh((value) => value + 1)} disabled={analysisJobsLoading}>
+          <Icon name="clock" size={15} /> {analysisJobsLoading ? 'Refreshing' : 'Refresh'}
+        </button>
+      </div>
+
       {analysisJobsError && <p className="form-error" role="alert">{analysisJobsError}</p>}
-      {analysisJobsLoading && analysisJobs.length === 0 && <p className="empty-state">Loading your sandbox analyses…</p>}
-      {!analysisJobsLoading && analysisJobs.length === 0 && !analysisJobsError && <div className="library-empty"><span><Icon name="scan" size={23} /></span><h3>No sandbox analyses yet</h3><p>Scan a suspicious link. Higher-risk links are automatically queued for passive sandbox inspection.</p><button className="primary-button" onClick={() => openTab('scan')}>Scan a link <Icon name="arrow" size={17} /></button></div>}
-      <div className="analysis-job-list">{analysisJobs.map((job) => <button className="analysis-job-card" key={job.id} onClick={() => openAnalysisJob(job)}>
-        <span className="analysis-job-icon"><Icon name="globe" size={18} /></span><span className="analysis-job-copy"><strong>{job.host}</strong><small>{job.verdict} · Risk score {job.score}/100 · {new Date(job.createdAt).toLocaleString()}</small>{job.status === 'done' && <span className="delivery-status">{Object.entries(job.deliveries || {}).map(([channel, status]) => <span key={channel} className={`delivery-chip ${channel}`}><Icon name={channel === 'telegram' ? 'telegram' : 'whatsapp'} size={13} />{channel}: {status}</span>)}</span>}</span><span className={`job-status ${job.status}`}><i />{job.status}</span><Icon name="chevron" size={18} />
+      {analysisJobsLoading && analysisJobs.length === 0 && <div className="sandbox-empty"><p>Loading sandbox analyses…</p></div>}
+      {!analysisJobsLoading && analysisJobs.length === 0 && !analysisJobsError && <div className="sandbox-empty">
+        <span className="sandbox-empty-icon"><Icon name="scan" size={22} /></span>
+        <h3>No sandbox runs yet</h3>
+        <p>Scan a suspicious link while signed in. Links with a final score above 60 are queued automatically.</p>
+        <button className="primary-button sandbox-empty-action" onClick={() => openTab('scan')}>Scan a link <Icon name="arrow" size={16} /></button>
+      </div>}
+
+      <div className="sandbox-runs">{analysisJobs.map((job) => <button className="sandbox-run" key={job.id} onClick={() => openAnalysisJob(job)}>
+        <span className="sandbox-run-icon"><Icon name="globe" size={18} /></span>
+        <span className="sandbox-run-copy">
+          <span className="sandbox-run-top">
+            <strong>{job.host}</strong>
+            <span className={`sandbox-run-status ${job.status}`}><i />{statusLabel(job.status)}</span>
+          </span>
+          <small>{job.verdict} · Score {job.score}/100 · {new Date(job.createdAt).toLocaleString()}</small>
+          {job.status === 'done' && Object.keys(job.deliveries || {}).length > 0 && <span className="sandbox-run-delivery">{Object.entries(job.deliveries || {}).map(([channel, status]) => <span key={channel} className={`delivery-chip ${channel}`}><Icon name={channel === 'telegram' ? 'telegram' : 'whatsapp'} size={12} />{channel} {status}</span>)}</span>}
+        </span>
+        <Icon name="chevron" size={18} />
       </button>)}</div>
-      <p className="library-privacy"><Icon name="lock" size={15} /> Analysis history is private to your account. Completed PDF reports are delivered through connected services, not stored in a Reports screen.</p>
+
+      <p className="sandbox-footnote"><Icon name="lock" size={14} /> Analysis history is private to your account.</p>
     </div>;
   }
 
