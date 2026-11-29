@@ -9,6 +9,7 @@ process.env.GEMINI_API_KEY = 'test-key';
 process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
 process.env.WHATSAPP_BOT_ENABLED = 'true';
 process.env.WHATSAPP_PUBLIC_NUMBER = '15551234567';
+process.env.PHISHGUARD_ENABLE_DYNAMIC_ANALYSIS = 'true';
 
 const { db } = await import('../src/db/index.js');
 const { createLinkCode, consumeLinkCode, getIntegrationStatus, unlinkIntegration } =

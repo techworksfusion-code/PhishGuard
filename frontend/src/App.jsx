@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
-import { checkLink, register, requestOtp, verifyOtp as verifyOtpApi, login, logout, getSession, isAuthenticated, getGoogleAuthUrl, exchangeGoogleCode, voteLink, getLinkSummary, getAnalysisJob, getAnalysisJobs, getIntegrations, createIntegrationLinkCode, unlinkIntegration } from './services/api.js';
+import { checkLink, register, requestOtp, verifyOtp as verifyOtpApi, login, logout, getSession, isAuthenticated, getGoogleAuthUrl, exchangeGoogleCode, voteLink, getLinkSummary, getAnalysisJob, getAnalysisJobs, downloadAnalysisReport, getIntegrations, createIntegrationLinkCode, unlinkIntegration } from './services/api.js';
 import { fetchInboxMessages, isNativePlatform } from './services/smsInbox.js';
 import { isGuardAvailable, getGuardStatus, requestGuardPermissions, setRealtimeEnabled, getQuarantine, deleteQuarantine, restoreQuarantine, getLastAlert, clearLastAlert, syncSessionToken, simulateSms } from './services/guard.js';
 
@@ -11,6 +11,8 @@ const activitySample = {
   registered: '12 Aug 2026',
   signal: 'Brand impersonation · credential request',
 };
+
+const DEFAULT_TAB = 'sandbox';
 
 const navItems = [
   { id: 'home', label: 'Home', icon: 'home' },
@@ -47,6 +49,7 @@ function Icon({ name, size = 20, ...props }) {
     card: <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></>,
     flag: <><path d="M4 22V4" /><path d="M4 4c7-4 9 4 16 0v11c-7 4-9-4-16 0" /></>,
     help: <><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></>,
+    download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></>,
     more: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
   };
   return <svg {...common}>{paths[name] || paths.shield}</svg>;
@@ -332,7 +335,7 @@ export default function App() {
   const [authStage, setAuthStage] = useState('loading');
   const [account, setAccount] = useState({ name: 'Alex Morgan', email: 'alex@example.com' });
   const [token, setTokenState] = useState(null);
-  const [tab, setTabState] = useState('home');
+  const [tab, setTabState] = useState(DEFAULT_TAB);
   const [page, setPageState] = useState('');
   const [theme, setTheme] = useState(() => {
     try {
@@ -467,7 +470,7 @@ export default function App() {
         return;
       }
 
-      const homeRoute = { tab: 'home', page: '', depth: 0 };
+      const homeRoute = { tab: DEFAULT_TAB, page: '', depth: 0 };
       navigationDepth.current = homeRoute.depth;
       setTabState(homeRoute.tab);
       setPageState(homeRoute.page);
@@ -748,7 +751,7 @@ export default function App() {
       initialProviderMessage={googleAuthError && authStage === 'welcome' ? googleAuthError : ''}
       onComplete={async (newAccount) => {
         setAccount(newAccount);
-        setTabState('home');
+        setTabState(DEFAULT_TAB);
         setPageState('');
         setAuthStage('app');
       }}
@@ -970,6 +973,10 @@ export default function App() {
             {Object.keys(dynamicResult.network_metrics?.requests_by_type || {}).length > 0 && <div className="sandbox-request-types">{Object.entries(dynamicResult.network_metrics.requests_by_type).map(([type, count]) => <span key={type}><small>{type}</small><strong>{count}</strong></span>)}</div>}
           </div>}
           <p className="report-included"><Icon name="check" size={15} /> The evidence package is sent as a PDF to connected services.</p>
+          {analysisJob.hasReport && <button className="outline-button sandbox-pdf-button" onClick={async () => {
+            try { setAnalysisError(''); await downloadAnalysisReport(analysisJob.id); }
+            catch (downloadErr) { setAnalysisError(downloadErr instanceof Error ? downloadErr.message : 'Could not download the PDF report.'); }
+          }}><Icon name="download" size={17} /> Download PDF report</button>}
           {analysisJob.deliveries && <p className="delivery-status" role="status">
             {Object.entries(analysisJob.deliveries).map(([channel, status]) => <span key={channel} className={`delivery-chip ${channel}`}><Icon name={channel === 'telegram' ? 'telegram' : 'whatsapp'} size={14} />{channel}: {status}</span>)}
           </p>}

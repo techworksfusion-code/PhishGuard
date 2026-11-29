@@ -147,6 +147,38 @@ export async function getAnalysisJobs() {
   return payload.jobs;
 }
 
+export async function downloadAnalysisReport(jobId) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/analysis/${encodeURIComponent(jobId)}/report.pdf`, {
+      headers: { ...authHeaders() },
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      let message = `Report download failed (${response.status}).`;
+      try { const payload = await response.json(); if (payload?.error) message = payload.error; } catch {}
+      throw new Error(message);
+    }
+    const blob = await response.blob();
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = `phishguard-report-${jobId}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error('The report download took too long. Please try again.');
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export async function getIntegrations() {
   return apiRequest('/api/integrations', { method: 'GET' });
 }
